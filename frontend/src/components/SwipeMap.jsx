@@ -31,6 +31,9 @@ export default function SwipeMap({
   zoom = DEFAULT_ZOOM,
   imageOverlay = null,
   geojsonData = null,
+  showDamageLayers = true,
+  damageFilter = 'ALL',
+  onlyManualReview = false,
 }) {
   const containerRef = useRef(null);
   const postContainerRef = useRef(null);
@@ -283,10 +286,19 @@ export default function SwipeMap({
   useEffect(() => {
     if (!mapLoaded || !preMapRef.current || !geojsonData) return;
     const preMap = preMapRef.current;
-    const buildingFeatures = (geojsonData.features || []).filter(
-      (f) => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon')
-    );
+    const buildingFeatures = (geojsonData.features || []).filter((f) => {
+      if (!f.geometry || (f.geometry.type !== 'Polygon' && f.geometry.type !== 'MultiPolygon')) {
+        return false;
+      }
+      const p = f.properties || {};
+      if (damageFilter !== 'ALL' && p.damage_class !== damageFilter) return false;
+      if (onlyManualReview && !(p.needs_manual_review === true || p.needs_manual_review === 'true')) {
+        return false;
+      }
+      return true;
+    });
     const safeGeojson = { type: 'FeatureCollection', features: buildingFeatures };
+    const vis = showDamageLayers ? 'visible' : 'none';
 
     if (preMap.getSource('pre-buildings-src')) {
       preMap.getSource('pre-buildings-src').setData(safeGeojson);
@@ -299,6 +311,7 @@ export default function SwipeMap({
         id: 'pre-buildings-fill',
         type: 'fill',
         source: 'pre-buildings-src',
+        layout: { visibility: vis },
         paint: {
           'fill-color': '#2ecc71',
           'fill-opacity': 0.1,
@@ -308,6 +321,7 @@ export default function SwipeMap({
         id: 'pre-buildings-line',
         type: 'line',
         source: 'pre-buildings-src',
+        layout: { visibility: vis },
         paint: {
           'line-color': '#58d68d',
           'line-width': 1.5,
@@ -315,7 +329,19 @@ export default function SwipeMap({
         },
       });
     }
-  }, [mapLoaded, geojsonData]);
+  }, [mapLoaded, geojsonData, damageFilter, onlyManualReview, showDamageLayers]);
+
+  // Toggle Pre-Disaster building polygon visibility in sync with Post-Disaster polygons
+  useEffect(() => {
+    if (!mapLoaded || !preMapRef.current) return;
+    const preMap = preMapRef.current;
+    const vis = showDamageLayers ? 'visible' : 'none';
+    ['pre-buildings-fill', 'pre-buildings-line'].forEach((layerId) => {
+      if (preMap.getLayer(layerId)) {
+        preMap.setLayoutProperty(layerId, 'visibility', vis);
+      }
+    });
+  }, [mapLoaded, showDamageLayers]);
 
   // Mouse / Touch handlers for dragging the split divider
   const handleDragStart = (e) => {

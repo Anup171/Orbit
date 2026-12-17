@@ -460,6 +460,9 @@ export default function App() {
                     zoom={mapView.zoom}
                     imageOverlay={imageOverlay}
                     geojsonData={geojsonData}
+                    showDamageLayers={showDamageLayers}
+                    damageFilter={damageFilter}
+                    onlyManualReview={onlyManualReview}
                   >
                     <DamageLayer
                       geojsonData={geojsonData}
