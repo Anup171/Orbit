@@ -123,7 +123,7 @@ export default function AdminSidebar({
                 whiteSpace: 'nowrap',
               }}
             >
-              DisasterOps
+              Orbit
             </span>
           )}
         </div>
@@ -292,34 +292,6 @@ export default function AdminSidebar({
             </button>
           )}
         </div>
-
-        <button
-          type="button"
-          onClick={onResetWorkspace}
-          aria-label="Reset View"
-          title={collapsed ? 'Reset View' : undefined}
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 10,
-            padding: '11px 14px',
-            borderRadius: 6,
-            border: 'none',
-            backgroundColor: darkMode ? '#4B6275' : '#5D7285',
-            color: '#FFFFFF',
-            fontFamily: 'Poppins, sans-serif',
-            fontSize: 15,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true">
-            <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4a2 2 0 00-2 2v14a2 2 0 002 2h8v-2H4V5z" />
-          </svg>
-          {!collapsed && <span>Reset View</span>}
-        </button>
       </div>
     </aside>
   );

@@ -18,6 +18,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.routes import router
+from src.api.rescue_routes import rescue_router
 from src.database.connection import init_db
 
 app = FastAPI(
@@ -37,6 +38,7 @@ app.add_middleware(
 
 # Register routes
 app.include_router(router, prefix="/api/v1")
+app.include_router(rescue_router, prefix="/api/rescue")
 
 
 @app.on_event("startup")
